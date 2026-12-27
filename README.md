@@ -37,12 +37,17 @@ pip install -r requirements.txt
 ```
 
 ### 2. Configure your Gemini API key (optional for Offline Demo)
-Copy `.env.example` to `.env` and set your key:
+**Local:** Copy `.env.example` to `.env` and set your key:
 ```bash
 GEMINI_API_KEY=your_actual_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
-If `GEMINI_API_KEY` is not set, the app automatically falls back to **Offline Demo Mode**.
+**Streamlit Community Cloud:** Do **not** commit real keys to GitHub. In **App Settings → Secrets**, paste (see `.streamlit/secrets.toml.example`):
+```toml
+GEMINI_API_KEY = "your_actual_key_here"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+```
+If `GEMINI_API_KEY` is not set, the app automatically falls back to **Offline Demo Mode**. Server-configured keys stay on the backend and are not pre-filled into the browser input field.
 
 ### 3. Run the CLI
 
@@ -75,6 +80,8 @@ streamlit run app.py
 | `get_dataset_overview` | Shape, column types, missing counts, memory usage, and sample rows |
 | `get_summary_statistics` | Numeric, categorical, and datetime descriptive stats |
 | `check_data_quality` | Quality score, missing %, duplicates, constant columns, and IQR outliers |
+| `detect_anomalies` | Pinpoints exact anomalous rows via IQR or Z-score thresholding |
+| `forecast_metric` | Linear trend forecast with R² score and optional forecast chart |
 | `run_pandas_query` | Restricted AST-validated pandas/numpy snippet execution on a copy of `df` |
 | `create_chart` | Generates PNG charts (`bar`, `line`, `scatter`, `hist`, `box`, `heatmap`, `pie`) |
 | `save_insight_report` | Saves structured Markdown executive reports to `outputs/reports/` |

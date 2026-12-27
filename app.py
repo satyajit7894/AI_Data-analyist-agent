@@ -47,12 +47,14 @@ with st.sidebar:
         index=0 if settings.gemini_api_key else 1,
     )
     api_key_input = st.text_input(
-        "Gemini API Key",
-        value=settings.gemini_api_key or "",
+        "Gemini API Key (optional override)",
+        value="",
         type="password",
-        help="Loaded automatically from .env or Streamlit Secrets if configured. Never commit keys to GitHub.",
+        placeholder="Using server key from .env / Secrets" if settings.gemini_api_key else "Paste Gemini API key...",
+        help="Loaded automatically on the server from .env or Streamlit Secrets without exposing it to the browser. Never commit real keys to GitHub.",
         disabled=(mode != "Gemini AI"),
     )
+    effective_api_key = api_key_input.strip() or settings.gemini_api_key
     model_options = [settings.gemini_model, "gemini-3.5-flash-lite", "gemini-2.5-flash"]
     model_options = list(dict.fromkeys(model_options))
     model_input = st.selectbox(
@@ -63,7 +65,9 @@ with st.sidebar:
     )
 
     if mode == "Gemini AI" and api_key_input.strip():
-        st.success(f"Gemini AI ready (`{model_input}`)")
+        st.success(f"Gemini AI ready (custom key, `{model_input}`)")
+    elif mode == "Gemini AI" and settings.gemini_api_key:
+        st.success(f"Gemini AI connected via server config (`{model_input}`)")
     elif mode == "Gemini AI":
         st.warning("No API key set — running in Offline Demo fallback.")
     else:
@@ -130,6 +134,7 @@ col4.metric("Missing Cells", f"{missing_pct:.2f}%")
 agent_sig = (
     st.session_state["dataset_key"],
     mode,
+    bool(effective_api_key),
     api_key_input.strip(),
     model_input.strip(),
 )
@@ -141,11 +146,11 @@ if st.session_state.get("agent_sig") != agent_sig or st.session_state.get("agent
         reports_dir=settings.reports_dir,
         max_result_chars=settings.max_result_chars,
     )
-    offline_flag = (mode != "Gemini AI") or not api_key_input.strip()
+    offline_flag = (mode != "Gemini AI") or not effective_api_key
     st.session_state["agent"] = DataAnalystAgent(
         toolkit=toolkit,
         settings=settings,
-        api_key=api_key_input.strip() or None,
+        api_key=effective_api_key or None,
         model=model_input.strip() or settings.gemini_model,
         offline=offline_flag,
     )
